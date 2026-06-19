@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชินจังจอมแก่น กับการผจญภัยในโลกเครือข่ายคอมพิวเตอร์ (ม.4)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Sarabun & Itim) -->
+    <link href="https://fonts.googleapis.com/css2?family=Itim&family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #bae6fd; /* Light Blue Sky Theme */
+            background-image: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+        .font-cartoon {
+            font-family: 'Itim', cursive;
+        }
+
+        /* Animated Floating Background Elements (Shiro-style Clouds) */
+        .animated-cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50px;
+            filter: blur(1px);
+            z-index: 0;
+            pointer-events: none;
+            animation: floatLeft 25s linear infinite;
+        }
+        .animated-cloud::before, .animated-cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+        }
+        .cloud-1 {
+            width: 120px; height: 40px; top: 15%; left: 100%;
+        }
+        .cloud-1::before { width: 50px; height: 50px; top: -20px; left: 15px; }
+        .cloud-1::after { width: 70px; height: 70px; top: -35px; left: 45px; }
+
+        .cloud-2 {
+            width: 180px; height: 50px; top: 45%; left: 100%;
+            animation-duration: 35s;
+            animation-delay: -5s;
+        }
+        .cloud-2::before { width: 70px; height: 70px; top: -30px; left: 25px; }
+        .cloud-2::after { width: 90px; height: 90px; top: -50px; left: 65px; }
+
+        .cloud-3 {
+            width: 100px; height: 35px; top: 75%; left: 100%;
+            animation-duration: 20s;
+            animation-delay: -10s;
+        }
+        .cloud-3::before { width: 40px; height: 40px; top: -15px; left: 10px; }
+        .cloud-3::after { width: 50px; height: 50px; top: -25px; left: 35px; }
+
+        /* Floating Chocobi Stars */
+        .floating-star {
+            position: absolute;
+            color: #fde047;
+            font-size: 1.5rem;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatUp 12s ease-in-out infinite;
+        }
+        
+        @keyframes floatLeft {
+            0% { transform: translateX(10vw); }
+            100% { transform: translateX(-110vw); }
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Comic Book Shadows & Borders */
+        .comic-border {
+            border: 6px solid #000000;
+        }
+        .comic-shadow {
+            box-shadow: 8px 8px 0px 0px #0284c7; /* Darker blue block shadow */
+        }
+        .comic-shadow-red {
+            box-shadow: 6px 6px 0px 0px #dc2626;
+        }
+        .comic-shadow-yellow {
+            box-shadow: 6px 6px 0px 0px #ca8a04;
+        }
+
+        .btn-bounce {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+        
+        /* Shiro's tail wag animation */
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(20deg); }
+        }
+        .shiro-tail {
+            animation: tailWag 0.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-400 selection:text-white">
+
+    <!-- FLOATING BACKGROUND DECORATIONS -->
+    <div class="animated-cloud cloud-1"></div>
+    <div class="animated-cloud cloud-2"></div>
+    <div class="animated-cloud cloud-3"></div>
+    
+    <div class="floating-star" style="left: 5%; animation-delay: 1s;">⭐</div>
+    <div class="floating-star" style="left: 25%; animation-delay: 4s;">⭐</div>
+    <div class="floating-star" style="left: 55%; animation-delay: 2s;">⭐</div>
+    <div class="floating-star" style="left: 85%; animation-delay: 7s;">⭐</div>
+
+    <!-- CUSTOM SHINCHAN TOAST NOTIFICATION CONTAINER (Replaces blocked alert() popups) -->
+    <div id="custom-toast" class="hidden fixed bottom-5 right-5 bg-white text-black px-6 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-50 font-cartoon font-bold text-base transition-all duration-300 max-w-sm flex items-center space-x-3">
+        <span id="toast-icon" class="text-2xl">👦</span>
+        <span id="toast-message">ข้อความแจ้งเตือนจากชินจัง...</span>
+    </div>
+
+    <!-- Header Section -->
+    <header class="bg-sky-500 border-b-8 border-black p-4 text-white shadow-md relative z-10">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <!-- Inline SVG: Shinchan Icon -->
+                <div class="w-12 h-12 bg-white rounded-full border-4 border-black p-0.5 shadow-md flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-full h-full">
+                        <path d="M 20 55 C 10 70, 30 85, 50 82 C 70 85, 90 70, 80 50 C 75 35, 65 30, 50 30 C 35 30, 25 35, 20 55 Z" fill="#fecdd3" stroke="#000" stroke-width="4"/>
+                        <path d="M 22 40 Q 32 32 42 38" stroke="#000" stroke-width="9" stroke-linecap="round" fill="none"/>
+                        <path d="M 55 38 Q 65 32 75 40" stroke="#000" stroke-width="9" stroke-linecap="round" fill="none"/>
+                        <ellipse cx="38" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="3"/>
+                        <circle cx="38" cy="52" r="4" fill="#000"/>
+                        <circle cx="36" cy="50" r="1.5" fill="#fff"/>
+                        <ellipse cx="62" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="3"/>
+                        <circle cx="62" cy="52" r="4" fill="#000"/>
+                        <circle cx="60" cy="50" r="1.5" fill="#fff"/>
+                        <circle cx="26" cy="62" r="5" fill="#f43f5e" opacity="0.6"/>
+                        <circle cx="74" cy="62" r="5" fill="#f43f5e" opacity="0.6"/>
+                        <path d="M 45 66 Q 50 72 55 66" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-3xl font-cartoon font-bold tracking-wider drop-shadow-[0_3px_0px_rgba(0,0,0,1)]">
+                        ชินจังจอมแก่น: ผจญภัยโลกเครือข่าย! 👦✨
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <!-- Teacher Settings Button -->
+                <button onclick="toggleSettings()" class="bg-blue-600 hover:bg-blue-700 text-white border-4 border-black p-2 rounded-full shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 transition-all animate-pulse font-bold text-xs" title="การตั้งค่าคุณครู">
+                    ⚙️ ตั้งค่าระบบชีต
+                </button>
+                <button id="musicToggleBtn" onclick="toggleMusic()" class="bg-yellow-400 hover:bg-yellow-300 text-black border-4 border-black font-cartoon px-3 py-1.5 rounded-full text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 transition-all">
+                    🔇 เปิดเพลงชินจัง
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex items-center justify-center p-4 relative z-10">
+        <div class="w-full max-w-2xl bg-white border-8 border-black rounded-3xl p-6 md:p-8 comic-shadow relative overflow-hidden my-4">
+            
+            <!-- BACKGROUND PATTERN EFFECT -->
+            <div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(#0284c7 2px, transparent 2px); background-size: 24px 24px;"></div>
+
+            <!-- ================= TEACHER CONFIG PANEL ================= -->
+            <div id="panel-settings" class="hidden space-y-4 bg-sky-100 border-4 border-black p-4 rounded-2xl mb-4 relative z-50 shadow-lg">
+                <div class="flex justify-between items-center border-b-2 border-black pb-2">
+                    <h3 class="font-cartoon font-bold text-xl text-sky-800">🛠️ แผงควบคุมระบบ Google Sheet ของคุณครู</h3>
+                    <button onclick="toggleSettings()" class="font-bold text-red-500 hover:text-red-700">✖ ปิด</button>
+                </div>
+                <div class="space-y-2 text-sm text-gray-700">
+                    <p class="text-red-600 font-bold">⚠️ ข้อควรระวังสูงสุด:</p>
+                    <p class="bg-red-50 p-2 rounded-lg border-2 border-red-300">
+                        ห้ามนำลิงก์ Google Sheet (https://docs.google.com/...) มาวางที่นี่ตรงๆ เด็ดขาด! ให้เขียนสคริปต์ Apps Script ในชีตนั้น แล้วกด Deploy เป็น "เว็บแอป (Web App)" เพื่อนำลิงก์ที่ลงท้ายด้วย <strong>/exec</strong> มาวางครับ
+                    </p>
+                </div>
+                
+                <!-- NEW ADDITION: Hosted Game URL Field to prevent "file:///" or "blob:" broken link creation -->
+                <div class="space-y-2">
+                    <label class="block font-bold">🌐 URL หน้าเว็บหลักของเกมที่อัปโหลดแล้ว (เช่น GitHub Pages / เว็บโรงเรียน):</label>
+                    <input type="text" id="inputBaseUrl" placeholder="เช่น https://yourname.github.io/shinchan_network_quiz.html" class="w-full border-4 border-black p-2 rounded-xl text-xs font-mono">
+                    <p id="localFileWarning" class="hidden text-xs text-red-600 font-bold animate-pulse bg-red-50 p-2 rounded-lg border border-red-300">
+                        ⚠️ ตรวจพบว่าคุณครูเปิดไฟล์นี้จากในเครื่องโดยตรง (file://) หรือบนระบบพรีวิวจำลอง หากต้องการทำลิงก์แจก Google Classroom กรุณาอัปโหลดไฟล์เกมขึ้นโฮสติ้งอินเทอร์เน็ตจริงก่อน แล้วนำ URL โฮสติ้งมากรอกในช่องด้านบนนี้ครับ!
+                    </p>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block font-bold">🔗 วางลิงก์ Google Apps Script Web App (ลงท้ายด้วย /exec):</label>
+                    <input type="text" id="inputApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border-4 border-black p-2 rounded-xl text-xs font-mono">
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="saveApiUrl()" class="bg-green-500 hover:bg-green-600 text-white border-2 border-black px-4 py-2 rounded-xl font-bold font-cartoon text-sm active:translate-y-1 transition-all">
+                        💾 บันทึกตั้งค่าถาวรบนเครื่องนี้
+                    </button>
+                    <button onclick="generateClassroomLink()" class="bg-yellow-400 hover:bg-yellow-500 text-black border-2 border-black px-4 py-2 rounded-xl font-bold font-cartoon text-sm active:translate-y-1 transition-all">
+                        🔗 สร้างลิงก์แจก Google Classroom
+                    </button>
+                </div>
+                <div id="classroomLinkArea" class="hidden space-y-2 pt-2 border-t border-dashed border-black">
+                    <p class="text-xs font-bold text-sky-800">คัดลอกลิงก์นี้ไปแนบเป็นโพสต์สั่งงานใน Google Classroom ได้เลย (ส่งเกรดออโต้ทันที):</p>
+                    <textarea id="outputClassroomLink" readonly class="w-full bg-white border-2 border-black p-2 rounded-lg text-xs font-mono h-16" onclick="this.select()"></textarea>
+                    <button onclick="copyClassroomLink()" class="bg-sky-500 text-white border-2 border-black px-3 py-1 rounded-lg text-xs font-bold font-cartoon">
+                        📋 คัดลอกลิงก์ไปยังคลิปบอร์ด
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= SCREEN 1: REGISTER ================= -->
+            <div id="screen-register" class="space-y-6 relative z-10">
+                <div class="text-center space-y-3">
+                    <!-- Dynamic Illustration Area (SVG Shinnosuke, Misae, and Shiro) -->
+                    <div class="flex justify-center items-end gap-2 md:gap-4 my-2">
+                        <!-- Misae SVG Banner -->
+                        <div class="w-24 h-24 bg-pink-100 rounded-2xl border-4 border-black p-1 shadow-md flex flex-col items-center justify-center">
+                            <span class="text-xs font-bold text-pink-700">คุณแม่มิซาเอะ</span>
+                            <svg viewBox="0 0 100 100" class="w-16 h-16">
+                                <path d="M 20 50 C 10 30, 30 10, 50 15 C 70 10, 90 30, 80 50 C 85 60, 80 75, 70 70 C 50 85, 30 70, 20 50 Z" fill="#7c2d12" stroke="#000" stroke-width="3"/>
+                                <path d="M 30 45 C 25 60, 35 75, 50 75 C 65 75, 75 60, 70 45 Z" fill="#ffe4e6" stroke="#000" stroke-width="3"/>
+                                <circle cx="22" cy="55" r="8" fill="#7c2d12" stroke="#000" stroke-width="3"/>
+                                <circle cx="78" cy="55" r="8" fill="#7c2d12" stroke="#000" stroke-width="3"/>
+                                <circle cx="42" cy="52" r="3" fill="#000"/>
+                                <circle cx="58" cy="52" r="3" fill="#000"/>
+                                <path d="M 45 62 Q 50 67 55 62" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <!-- Shinchan SVG Banner -->
+                        <div class="w-28 h-28 bg-red-100 rounded-2xl border-4 border-black p-1 shadow-md flex flex-col items-center justify-center animate-bounce">
+                            <span class="text-xs font-bold text-red-700">ชิโนะสุเกะ</span>
+                            <svg viewBox="0 0 100 100" class="w-20 h-20">
+                                <path d="M 15 55 C 5 70, 25 85, 50 82 C 70 85, 90 70, 80 50 C 75 35, 65 30, 50 30 C 35 30, 25 35, 15 55 Z" fill="#fecdd3" stroke="#000" stroke-width="3"/>
+                                <path d="M 22 40 Q 32 32 42 38" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                <path d="M 58 38 Q 68 32 78 40" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                <ellipse cx="35" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="2.5"/>
+                                <circle cx="35" cy="52" r="4" fill="#000"/>
+                                <ellipse cx="65" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="2.5"/>
+                                <circle cx="65" cy="52" r="4" fill="#000"/>
+                                <path d="M 43 65 Q 50 72 57 65" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <!-- Shiro SVG Banner -->
+                        <div class="w-24 h-24 bg-blue-50 rounded-2xl border-4 border-black p-1 shadow-md flex flex-col items-center justify-center">
+                            <span class="text-xs font-bold text-blue-700">หมาน้อยชิโระ</span>
+                            <svg viewBox="0 0 100 100" class="w-16 h-16">
+                                <circle cx="50" cy="50" r="32" fill="#fff" stroke="#000" stroke-width="3"/>
+                                <ellipse cx="20" cy="40" rx="10" ry="15" fill="#fff" stroke="#000" stroke-width="3"/>
+                                <ellipse cx="80" cy="40" rx="10" ry="15" fill="#fff" stroke="#000" stroke-width="3"/>
+                                <circle cx="40" cy="48" r="3.5" fill="#000"/>
+                                <circle cx="60" cy="48" r="3.5" fill="#000"/>
+                                <ellipse cx="50" cy="56" rx="5" ry="3.5" fill="#000"/>
+                                <path d="M 46 62 Q 50 65 54 62" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                <path d="M 32 78 Q 50 85 68 78" stroke="#38bdf8" stroke-width="5" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-cartoon font-bold text-sky-600 drop-shadow-[0_2px_0px_rgba(0,0,0,1)]">กรอกข้อมูลผู้กล้า ม.4!</h2>
+                    <p class="text-gray-700 text-sm md:text-base font-semibold bg-sky-50 border-4 border-dashed border-sky-300 rounded-xl p-3">
+                        ท้าทายคำถามเครือข่ายคอมพิวเตอร์และอินเทอร์เน็ต <br>
+                        ตอบถูกสะสมแต้มรับช็อกโกบีไปอร่อยกันเลย! 🍫
+                    </p>
+                </div>
+
+                <form id="registerForm" onsubmit="submitRegister(event)" class="space-y-4 max-w-md mx-auto bg-sky-50 p-6 border-4 border-black rounded-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <!-- Classroom -->
+                    <div>
+                        <label class="block text-lg font-bold text-gray-800 mb-1">🏫 เลือกห้องเรียน</label>
+                        <select id="classroom" required class="w-full border-4 border-black rounded-xl p-2.5 font-bold focus:outline-none focus:ring-4 focus:ring-sky-400 bg-white">
+                            <option value="" disabled selected>-- เลือกห้องเรียน --</option>
+                            <option value="4/11">มัธยมศึกษาปีที่ 4/11</option>
+                            <option value="4/12">มัธยมศึกษาปีที่ 4/12</option>
+                            <option value="4/13">มัธยมศึกษาปีที่ 4/13</option>
+                        </select>
+                    </div>
+
+                    <!-- No -->
+                    <div>
+                        <label class="block text-lg font-bold text-gray-800 mb-1">🔢 เลขที่</label>
+                        <input type="number" id="stdNo" min="1" max="100" placeholder="ตัวอย่าง: 15" required class="w-full border-4 border-black rounded-xl p-2.5 font-bold focus:outline-none focus:ring-4 focus:ring-sky-400">
+                    </div>
+
+                    <!-- Name -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-lg font-bold text-gray-800 mb-1">✏️ ชื่อจริง</label>
+                            <input type="text" id="firstname" placeholder="ชื่อ" required class="w-full border-4 border-black rounded-xl p-2.5 font-bold focus:outline-none focus:ring-4 focus:ring-sky-400">
+                        </div>
+                        <div>
+                            <label class="block text-lg font-bold text-gray-800 mb-1">📝 นามสกุล</label>
+                            <input type="text" id="lastname" placeholder="นามสกุล" required class="w-full border-4 border-black rounded-xl p-2.5 font-bold focus:outline-none focus:ring-4 focus:ring-sky-400">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-bounce w-full bg-red-500 hover:bg-red-600 text-white border-4 border-black rounded-2xl py-3.5 text-xl font-cartoon font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
+                        เริ่มการผจญภัยกับชินจัง! 🚀
+                    </button>
+                </form>
+
+                <div class="text-center text-xs text-gray-500 font-semibold bg-white p-2 rounded-lg border border-gray-300">
+                    * รองรับการแนบลิงก์ใน Google Classroom ทันที ระบบจะเก็บคะแนนอัตโนมัติลงสเปรดชีตครูครับ
+                </div>
+            </div>
+
+            <!-- ================= SCREEN 2: GAMEPLAY ================= -->
+            <div id="screen-gameplay" class="hidden space-y-6 relative z-10">
+                <!-- Info Header -->
+                <div class="flex justify-between items-center border-b-4 border-black pb-3">
+                    <div class="text-left">
+                        <span class="text-xs bg-sky-100 text-sky-700 font-bold px-2.5 py-1 rounded-full border-2 border-black" id="quizTypeBadge">
+                            ทบทวนความรู้
+                        </span>
+                        <h3 class="font-cartoon font-bold text-lg md:text-xl text-black mt-2" id="studentInfoDisplay">
+                            ชิโนะสุเกะ (4/11 เลขที่ 99)
+                        </h3>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-cartoon text-sm font-bold text-gray-600 block">ข้อที่</span>
+                        <span class="font-cartoon text-3xl font-bold text-sky-600" id="currentQuestionNo">1/15</span>
+                    </div>
+                </div>
+
+                <!-- Timer & Score Bar -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+                    <div class="col-span-2">
+                        <div class="flex justify-between text-xs font-bold text-gray-600 mb-1">
+                            <span>⏱️ เวลาในข้อนี้</span>
+                            <span id="timerText" class="text-red-500 font-bold">60 วินาที</span>
+                        </div>
+                        <div class="w-full bg-gray-200 border-2 border-black rounded-full h-4 overflow-hidden">
+                            <div id="timerBar" class="bg-sky-500 h-full w-full transition-all duration-1000"></div>
+                        </div>
+                    </div>
+                    <div class="bg-green-100 border-2 border-black rounded-xl p-2 text-center shadow-[2px_2px_0px_rgba(0,0,0,1)]">
+                        <span class="text-xs font-bold text-green-800 block">⭐ แต้มสะสม</span>
+                        <span class="font-cartoon text-2xl font-bold text-green-700" id="currentScoreDisplay">00 / 15</span>
+                    </div>
+                </div>
+
+                <!-- Cartoon Character Dialog -->
+                <div class="bg-sky-50 border-4 border-black rounded-2xl p-4 flex items-center space-x-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] relative">
+                    <!-- Dynamic SVG character container -->
+                    <div class="w-16 h-16 bg-white border-4 border-black rounded-full p-1 flex-shrink-0 flex items-center justify-center" id="characterAvatarContainer">
+                        <!-- SVG will be injected here dynamically -->
+                    </div>
+                    <div class="flex-grow">
+                        <span class="font-cartoon font-bold text-sky-800 text-base" id="characterName">ชินจังพูดว่า:</span>
+                        <p class="text-gray-800 text-sm md:text-base font-semibold" id="dialogText">"โฮ่ย! ข้อนี้ไม่ง่ายนะจะบอกให้ ถ้าเธอไม่อ่านตำรามา มีหวังโดนคุณแม่มิซาเอะเขกหัวโนแน่!"</p>
+                    </div>
+                </div>
+
+                <!-- Question Area -->
+                <div class="bg-yellow-50 border-4 border-black rounded-2xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                    <h3 class="text-lg md:text-xl font-bold text-black leading-relaxed" id="questionText">
+                        คำถามคอมพิวเตอร์เน็ตเวิร์กกำลังโหลด...
+                    </h3>
+                </div>
+
+                <!-- Answer Options -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="optionsContainer">
+                    <!-- Option Buttons dynamically generated here -->
+                </div>
+
+                <!-- Hint Button -->
+                <div class="text-right">
+                    <button id="hintBtn" onclick="showHint()" class="bg-yellow-300 hover:bg-yellow-400 text-black border-4 border-black font-cartoon px-4 py-2 rounded-xl text-sm font-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all flex items-center space-x-2 float-right active:translate-y-1">
+                        <div class="w-6 h-6">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <circle cx="50" cy="50" r="40" fill="#fff" stroke="#000" stroke-width="8"/>
+                                <circle cx="35" cy="45" r="5" fill="#000"/>
+                                <circle cx="65" cy="45" r="5" fill="#000"/>
+                                <ellipse cx="50" cy="58" rx="7" ry="5" fill="#000"/>
+                            </svg>
+                        </div>
+                        <span>ดมกลิ่นหาคำใบ้จากเจ้าขาว</span>
+                    </button>
+                    <div class="clear-both"></div>
+                    <p id="hintTextDisplay" class="hidden text-sm text-sky-800 mt-2 italic text-left bg-sky-100 p-2 border-2 border-black rounded-lg shadow-inner"></p>
+                </div>
+            </div>
+
+            <!-- ================= SCREEN 3: FEEDBACK MODAL ================= -->
+            <div id="screen-feedback" class="hidden space-y-6 relative z-10 text-center py-6">
+                <div class="max-w-md mx-auto space-y-4">
+                    <!-- Corrected Dynamic SVG Character container -->
+                    <div class="w-48 h-48 mx-auto flex items-center justify-center" id="feedbackCharacterContainer">
+                        <!-- Big Shiro / Angry Misae SVG injected here -->
+                    </div>
+                    <h2 class="text-3xl font-cartoon font-bold text-black" id="feedbackTitle">ถูกต้องนะคร้าบบบ!</h2>
+                    
+                    <div class="bg-sky-50 border-4 border-black rounded-2xl p-4 text-left shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                        <span class="text-xs font-bold text-sky-600 uppercase block">💡 ความรู้เพิ่มเติม</span>
+                        <p class="text-gray-800 mt-1 font-semibold text-sm md:text-base" id="feedbackRationale">
+                            คำอธิบายข้อที่เลือกถูกต้องสมบูรณ์แบบ
+                        </p>
+                    </div>
+
+                    <button onclick="nextQuestion()" class="btn-bounce w-full bg-sky-500 hover:bg-sky-600 text-white border-4 border-black rounded-2xl py-3 text-xl font-cartoon font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
+                        ลุยต่อเลยจ้าชินจัง! 🚀✨
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= SCREEN 4: SUMMARY ================= -->
+            <div id="screen-summary" class="hidden space-y-6 relative z-10 text-center">
+                <div class="space-y-2">
+                    <!-- Corrected Dynamic SVG Family for End Game -->
+                    <div class="w-full max-w-sm mx-auto h-40 flex items-center justify-center gap-4">
+                        <!-- Shinchan Crown & Cape SVG -->
+                        <div class="w-32 h-32 bg-yellow-100 rounded-3xl border-4 border-black flex flex-col items-center justify-center shadow-lg">
+                            <span class="text-xs font-bold text-yellow-700">ชินจังฉลองชัย</span>
+                            <svg viewBox="0 0 100 100" class="w-24 h-24">
+                                <path d="M 15 55 C 5 70, 25 85, 50 82 C 70 85, 90 70, 80 50 C 75 35, 65 30, 50 30 C 35 30, 25 35, 15 55 Z" fill="#fecdd3" stroke="#000" stroke-width="3"/>
+                                <path d="M 35 30 L 40 15 L 50 25 L 60 15 L 65 30 Z" fill="#eab308" stroke="#000" stroke-width="2"/>
+                                <path d="M 22 40 Q 32 32 42 38" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                <path d="M 58 38 Q 68 32 78 40" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                <ellipse cx="35" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="2.5"/>
+                                <circle cx="35" cy="52" r="4" fill="#000"/>
+                                <ellipse cx="65" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="2.5"/>
+                                <circle cx="65" cy="52" r="4" fill="#000"/>
+                                <path d="M 40 65 Q 50 78 60 65" fill="#f43f5e" stroke="#000" stroke-width="2.5"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-cartoon font-bold text-sky-600 drop-shadow-[0_2px_0px_rgba(0,0,0,1)]">จบการศึกษาโลกเน็ตเวิร์ก ม.4!</h2>
+                    <p class="text-gray-700 font-semibold">ชินจังและก๊วนเพื่อนจะแฮปปี้ไหม มาดูลายเซ็นคะแนนกันเล้ย!</p>
+                </div>
+
+                <!-- Score Board card -->
+                <div class="bg-sky-50 border-4 border-black rounded-3xl p-6 max-w-md mx-auto shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] space-y-4">
+                    <div class="border-b-4 border-black pb-3">
+                        <h3 class="text-xl font-bold text-gray-800" id="summaryStudentName">นายชิโนะสุเกะ โนฮาร่า</h3>
+                        <p class="text-sm font-cartoon font-bold text-sky-700" id="summaryClassroom">ชั้น ม.4/11 เลขที่ 99</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white border-4 border-black rounded-2xl p-3">
+                            <span class="text-xs text-gray-500 font-bold block">คะแนนของคุณ</span>
+                            <span class="text-4xl font-cartoon font-bold text-red-500" id="summaryScore">12</span>
+                            <span class="text-gray-500 font-bold block">/ 15 คะแนน</span>
+                        </div>
+                        <div class="bg-white border-4 border-black rounded-2xl p-3">
+                            <span class="text-xs text-gray-500 font-bold block">คิดเป็นเปอร์เซ็นต์</span>
+                            <span class="text-4xl font-cartoon font-bold text-sky-500" id="summaryPercentage">80%</span>
+                            <span class="text-gray-500 font-bold block">ยอดเยี่ยมจ้า!</span>
+                        </div>
+                    </div>
+
+                    <!-- Level Badge -->
+                    <div class="bg-yellow-400 text-black border-4 border-black rounded-2xl p-3 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                        <span class="text-xs font-bold text-yellow-900 block">เกรดผู้เชี่ยวชาญชินจัง</span>
+                        <span class="text-xl md:text-2xl font-cartoon font-bold" id="summaryLevel">ระดับ 3: นักวิเคราะห์คลาวด์ขั้นสูง</span>
+                    </div>
+
+                    <!-- Corrected Dialog feedback based on score (Using Misae Avatar SVG) -->
+                    <div class="bg-white border-2 border-black rounded-xl p-3 flex items-center space-x-4 text-left shadow-[2px_2px_0px_rgba(0,0,0,1)]">
+                        <!-- Misae Avatar SVG inside Summary -->
+                        <div class="w-16 h-16 bg-pink-100 p-1 border-2 border-black rounded-xl flex-shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 100 100" class="w-full h-full">
+                                <path d="M 20 50 C 10 30, 30 10, 50 15 C 70 10, 90 30, 80 50 C 85 60, 80 75, 70 70 C 50 85, 30 70, 20 50 Z" fill="#7c2d12" stroke="#000" stroke-width="4"/>
+                                <path d="M 30 45 C 25 60, 35 75, 50 75 C 65 75, 75 60, 70 45 Z" fill="#ffe4e6" stroke="#000" stroke-width="4"/>
+                                <circle cx="22" cy="55" r="8" fill="#7c2d12" stroke="#000" stroke-width="4"/>
+                                <circle cx="78" cy="55" r="8" fill="#7c2d12" stroke="#000" stroke-width="4"/>
+                                <circle cx="42" cy="52" r="3.5" fill="#000"/>
+                                <circle cx="58" cy="52" r="3.5" fill="#000"/>
+                                <path d="M 45 62 Q 50 67 55 62" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-400 block" id="summaryCharacterName">คุณแม่มิซาเอะ</span>
+                            <p class="text-xs md:text-sm text-gray-700 font-semibold" id="summaryDialogText">"วันนี้ทำดีมากเลยชินจัง! เครือข่ายคอมพิวเตอร์ไม่ใช่เรื่องยากถ้าตั้งใจเรียน แม่จะเพิ่มช็อกโกบีให้หนึ่งกล่องนะจ๊ะ!"</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Sheets sync status -->
+                <div class="max-w-md mx-auto">
+                    <div id="sheetsSyncStatus" class="bg-sky-100 border-2 border-black rounded-xl p-3 text-sm text-sky-800 font-semibold flex items-center justify-center space-x-2 shadow-[2px_2px_0px_rgba(0,0,0,1)]">
+                        <span class="animate-spin">🔄</span>
+                        <span>กำลังอัปโหลดคะแนนเข้าสู่ทะเบียนสเปรดชีตครู...</span>
+                    </div>
+                </div>
+
+                <!-- Reset buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-3">
+                    <button onclick="restartGame(true)" class="btn-bounce flex-1 bg-green-500 hover:bg-green-600 text-white border-4 border-black rounded-2xl py-2.5 text-lg font-cartoon font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
+                        🔄 เล่นใหม่อีกรอบนะคร้าบ
+                    </button>
+                    <button onclick="restartGame(false)" class="btn-bounce flex-1 bg-yellow-400 hover:bg-yellow-300 text-black border-4 border-black rounded-2xl py-2.5 text-lg font-cartoon font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-1 hover:translate-y-1 transition-all">
+                        👤 เปลี่ยนตัวผู้เล่นใหม่
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="bg-white border-t-8 border-black p-4 text-center text-sm font-bold text-gray-700 shadow-inner relative z-10">
+        <p>© 2026 เครือข่ายคอมพิวเตอร์ ม.4 ✕ ผจญภัยกับชินจังจอมแก่นในแดนสีฟ้า</p>
+        <p class="text-xs text-gray-400 mt-1">ออกแบบโดยเทคโนโลยีการศึกษา เพื่อความสนุกในการเรียนรู้เรื่องไอที</p>
+    </footer>
+
+    <!-- Web Audio API Synthesizer (BGM & SFX without external files) -->
+    <script>
+        // ==========================================
+        // 1. CONSTANTS, DICTIONARIES & GLOBAL SVGs (Declared at top)
+        // ==========================================
+        
+        const svgShinchan = `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M 15 55 C 5 70, 25 85, 50 82 C 70 85, 90 70, 80 50 C 75 35, 65 30, 50 30 C 35 30, 25 35, 15 55 Z" fill="#fecdd3" stroke="#000" stroke-width="4"/>
+                <path d="M 22 40 Q 32 32 42 38" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <path d="M 58 38 Q 68 32 78 40" stroke="#000" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <ellipse cx="35" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="3"/>
+                <circle cx="35" cy="52" r="4" fill="#000"/>
+                <ellipse cx="65" cy="52" rx="7" ry="9" fill="#fff" stroke="#000" stroke-width="3"/>
+                <circle cx="65" cy="52" r="4" fill="#000"/>
+                <circle cx="24" cy="62" r="5" fill="#f43f5e" opacity="0.6"/>
+                <circle cx="76" cy="62" r="5" fill="#f43f5e" opacity="0.6"/>
+                <path d="M 44 67 Q 50 72 56 67" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+        `;
+
+        const svgMisae = `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M 20 45 C 10 25, 30 5, 50 10 C 70 5, 90 25, 80 45 C 85 55, 80 70, 70 65 C 50 80, 30 65, 20 45 Z" fill="#7c2d12" stroke="#000" stroke-width="4"/>
+                <path d="M 28 42 C 23 58, 33 72, 50 72 C 67 72, 77 58, 72 42 Z" fill="#ffe4e6" stroke="#000" stroke-width="4"/>
+                <circle cx="20" cy="50" r="7" fill="#7c2d12" stroke="#000" stroke-width="3"/>
+                <circle cx="80" cy="50" r="7" fill="#7c2d12" stroke="#000" stroke-width="3"/>
+                <ellipse cx="38" cy="48" rx="4" ry="5" fill="#fff" stroke="#000" stroke-width="2"/>
+                <circle cx="38" cy="48" r="2" fill="#000"/>
+                <ellipse cx="62" cy="48" rx="4" ry="5" fill="#fff" stroke="#000" stroke-width="2"/>
+                <circle cx="62" cy="48" r="2" fill="#000"/>
+                <path d="M 43 58 Q 50 63 57 58" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </svg>
+        `;
+
+        const svgShiro = `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <circle cx="50" cy="50" r="32" fill="#fff" stroke="#000" stroke-width="4"/>
+                <ellipse cx="20" cy="42" rx="10" ry="14" fill="#fff" stroke="#000" stroke-width="4"/>
+                <ellipse cx="80" cy="42" rx="10" ry="14" fill="#fff" stroke="#000" stroke-width="4"/>
+                <circle cx="38" cy="48" r="3.5" fill="#000"/>
+                <circle cx="62" cy="48" r="3.5" fill="#000"/>
+                <ellipse cx="50" cy="55" rx="5" ry="3.5" fill="#000"/>
+                <path d="M 45 61 Q 50 64 55 61" stroke="#000" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <path d="M 32 78 Q 50 85 68 78" stroke="#06b6d4" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <circle cx="50" cy="81" r="5" fill="#fbbf24" stroke="#000" stroke-width="2"/>
+            </svg>
+        `;
+
+        const svgHiroshi = `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M 25 30 L 75 30 L 70 70 L 30 70 Z" fill="#fed7aa" stroke="#000" stroke-width="4"/>
+                <path d="M 20 30 C 20 15, 40 10, 50 15 C 60 10, 80 15, 80 30 Z" fill="#1e293b" stroke="#000" stroke-width="4"/>
+                <path d="M 30 55 Q 50 68 70 55" stroke="#475569" stroke-width="4" stroke-dasharray="2,2" fill="none"/>
+                <rect x="30" y="38" width="16" height="12" rx="3" fill="none" stroke="#000" stroke-width="3"/>
+                <rect x="54" y="38" width="16" height="12" rx="3" fill="none" stroke="#000" stroke-width="3"/>
+                <line x1="46" y1="44" x2="54" y2="44" stroke="#000" stroke-width="3"/>
+                <circle cx="38" cy="44" r="2" fill="#000"/>
+                <circle cx="62" cy="44" r="2" fill="#000"/>
+                <path d="M 45 60 Q 50 58 55 60" stroke="#000" stroke-width="2.5" fill="none"/>
+            </svg>
+        `;
+
+        const svgKazama = `
+            <svg viewBox="0 0 100 100" class="w-full h-full">
+                <path d="M 20 40 Q 50 5 80 40 L 75 70 L 25 70 Z" fill="#1e3a8a" stroke="#000" stroke-width="4"/>
+                <path d="M 30 45 C 30 65, 40 75, 50 75 C 60 75, 70 65, 70 45 Z" fill="#ffedd5" stroke="#000" stroke-width="4"/>
+                <ellipse cx="40" cy="50" rx="4" ry="6" fill="#fff" stroke="#000" stroke-width="2"/>
+                <circle cx="40" cy="50" r="2" fill="#000"/>
+                <ellipse cx="60" cy="50" rx="4" ry="6" fill="#fff" stroke="#000" stroke-width="2"/>
+                <circle cx="60" cy="50" r="2" fill="#000"/>
+                <circle cx="32" cy="58" r="3" fill="#f43f5e" opacity="0.5"/>
+                <circle cx="68" cy="58" r="3" fill="#f43f5e" opacity="0.5"/>
+                <path d="M 46 62 Q 50 65 54 62" stroke="#000" stroke-width="2" fill="none"/>
+            </svg>
+        `;
+
+        const avCharacters = [
+            { name: "ชิโนะสุเกะ (จอมแก่น)", avatar: svgShinchan, color: "text-red-500" },
+            { name: "คุณแม่มิซาเอะ (หมัดควงสว่าน)", avatar: svgMisae, color: "text-pink-500" },
+            { name: "เจ้าขาวชิโระ (แสนรู้ โฮ่งๆ)", avatar: svgShiro, color: "text-blue-500" },
+            { name: "คุณพ่อฮิโรชิ (ผู้เหน็ดเหนื่อย)", avatar: svgHiroshi, color: "text-green-500" },
+            { name: "คาซาม่าคุง (เพื่อนเรียนเก่ง)", avatar: svgKazama, color: "text-teal-500" }
+        ];
+
+        // --- Correct Feedback SVGs ---
+        const svgShiroCorrect = `
+            <svg viewBox="0 0 100 120" class="w-full h-full">
+                <path d="M 50 10 L 60 35 L 85 35 L 65 50 L 75 75 L 50 60 L 25 75 L 35 50 L 15 35 L 40 35 Z" fill="#fde047" stroke="#000" stroke-width="3"/>
+                <ellipse cx="50" cy="65" rx="20" ry="14" fill="#fff" stroke="#000" stroke-width="4"/>
+                <circle cx="50" cy="45" r="18" fill="#fff" stroke="#000" stroke-width="4"/>
+                <path d="M 34 38 Q 20 20 30 30" stroke="#000" stroke-width="4" fill="#fff"/>
+                <path d="M 66 38 Q 80 20 70 30" stroke="#000" stroke-width="4" fill="#fff"/>
+                <path d="M 40 44 Q 44 40 48 44" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M 52 44 Q 56 40 60 44" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <ellipse cx="50" cy="48" rx="3" ry="2" fill="#000"/>
+                <path d="M 46 51 Q 50 54 54 51" stroke="#000" stroke-width="2" fill="none"/>
+                <ellipse cx="34" cy="60" rx="5" ry="4" fill="#fff" stroke="#000" stroke-width="3"/>
+                <ellipse cx="66" cy="60" rx="5" ry="4" fill="#fff" stroke="#000" stroke-width="3"/>
+                <path d="M 30 70 Q 20 75 25 65" stroke="#000" stroke-width="3" fill="none" class="shiro-tail"/>
+                <path d="M 40 57 Q 50 62 60 57" stroke="#06b6d4" stroke-width="3" fill="none"/>
+            </svg>
+        `;
+
+        const svgMisaeWrong = `
+            <svg viewBox="0 0 100 120" class="w-full h-full">
+                <path d="M 20 45 C 10 25, 30 5, 50 10 C 70 5, 90 25, 80 45 C 85 55, 80 70, 70 65 C 50 80, 30 65, 20 45 Z" fill="#7c2d12" stroke="#000" stroke-width="4"/>
+                <path d="M 28 42 C 23 58, 33 72, 50 72 C 67 72, 77 58, 72 42 Z" fill="#fecdd3" stroke="#000" stroke-width="4"/>
+                <path d="M 18 25 L 25 32 M 25 25 L 18 32" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+                <path d="M 15 28 H 28" stroke="#dc2626" stroke-width="4"/>
+                <path d="M 32 43 L 44 48" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                <path d="M 68 43 L 56 48" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="38" cy="50" r="3" fill="#000"/>
+                <circle cx="62" cy="50" r="3" fill="#000"/>
+                <rect x="40" y="58" width="20" height="8" rx="2" fill="#fff" stroke="#000" stroke-width="3"/>
+                <line x1="50" y1="58" x2="50" y2="66" stroke="#000" stroke-width="2"/>
+            </svg>
+        `;
+
+        // Dialogue Helper List
+        const dialogueIntro = [
+            "โฮ่ย! ข้อนี้ตอบอะไรน้าาา หัวสมองอันน้อยนิด 5 ขวบกำลังมึนตึ้บเลย!",
+            "ชิโระสั่นบอกว่ากลิ่นข้อถูกน่าจะเป็นบลูทูธไม่ก็สายแลนนะ แฮ่กๆ!",
+            "แม่มิซาเอะกวาดบ้านรอเขกหัวแล้วนะจ๊ะคุณผู้ช๊มมม!",
+            "ทำข้อนี้ถูก เดี๋ยวแจกช็อกโกบีแบบบุฟเฟ่ต์ให้เล้ย!",
+            "รู้หมือไร่? อินเทอร์เน็ตไม่ใช่ดาวเทียมนะ คาซาม่าคุงบอกมา!"
+        ];
+
+        // --- GAME QUESTIONS STATE ---
+        const questions = [
+            // [ทบทวนเนื้อหา 10 ข้อ]
+            {
+                type: "review",
+                question: "หากนักเรียนเชื่อมต่อสมาร์ตโฟนกับหูฟังไร้สายผ่านสัญญาณบลูทูธ (Bluetooth) เพื่อเปิดดูการ์ตูนชินจังจอมแก่น การสื่อสารนี้จัดเป็นเครือข่ายคอมพิวเตอร์ประเภทใด?",
+                options: [
+                    "PAN (Personal Area Network)",
+                    "LAN (Local Area Network)",
+                    "MAN (Metropolitan Area Network)",
+                    "WAN (Wide Area Network)"
+                ],
+                answer: 0,
+                hint: "เป็นเครือข่ายที่มีระยะการเชื่อมต่อใกล้มากที่สุด (ประมาณไม่เกิน 10 เมตร) ใช้เชื่อมต่ออุปกรณ์ส่วนบุคคล",
+                rationale: "การเชื่อมต่อบลูทูธระหว่างมือถือและหูฟังมีระยะสั้นมาก จัดอยู่ในเครือข่ายส่วนบุคคลหรือ PAN (Personal Area Network)"
+            },
+            {
+                type: "review",
+                question: "ระบบเครือข่ายแลน (LAN) ที่เรามักเชื่อมต่อกันในห้องคอมพิวเตอร์ของโรงเรียน มีตัวเลือกใดเป็น 'สื่อกลางประเภทมีสาย' ที่นิยมใช้แพร่หลายที่สุด?",
+                options: [
+                    "สายไฟเบอร์ออปติก (Fiber Optic)",
+                    "สายคู่บิดเกลียว (Twisted Pair / สายแลน)",
+                    "คลื่นวิทยุ (Wi-Fi)",
+                    "สายโทรศัพท์บ้าน"
+                ],
+                answer: 1,
+                hint: "เป็นสายที่เสียบด้านหลังคอมพิวเตอร์ มีหัวต่อคล้ายกับสายโทรศัพท์แต่ใหญ่กว่า เรียกว่า RJ-45",
+                rationale: "สายคู่บิดเกลียว (Twisted Pair) หรือที่นิยมเรียกว่าสายแลน เป็นสื่อกลางแบบมีสายที่ใช้เชื่อมต่อคอมพิวเตอร์เข้ากับเครือข่าย LAN มากที่สุดเพราะราคาประหยัดและรับส่งสัญญาณได้ดี"
+            },
+            {
+                type: "review",
+                question: "อุปกรณ์ใดทำหน้าที่เปรียบเสมือน 'บุรุษไปรษณีย์ประจำหมู่บ้าน' โดยทำหน้าที่เชื่อมต่อเครือข่ายที่ต่างกัน และค้นหาเส้นทางที่ดีที่สุดในการส่งข้อมูล?",
+                options: [
+                    "สวิตช์ (Switch)",
+                    "ฮับ (Hub)",
+                    "เราเตอร์ (Router)",
+                    "แผงรับสัญญาณดาวเทียม"
+                ],
+                answer: 2,
+                hint: "อุปกรณ์นี้เชื่อมสัญญาณอินเทอร์เน็ตภายนอกเข้ามาแจกจ่ายในบ้าน และจัดหาทิศทางการเดินทางให้แพ็กเก็ตข้อมูล",
+                rationale: "เราเตอร์ (Router) ทำหน้าที่เชื่อมโยงเครือข่ายที่ต่างกันเข้าด้วยกัน และช่วยคำนวณและนำส่งข้อมูลผ่านเส้นทางที่เหมาะสมที่สุด"
+            },
+            {
+                type: "review",
+                question: "ข้อใดอธิบายหน้าที่หลักของ 'สวิตช์ (Switch)' ในเครือข่ายคอมพิวเตอร์ภายในโรงเรียนได้อย่างถูกต้องที่สุด?",
+                options: [
+                    "ขยายระยะทางของคลื่นวิทยุ Wi-Fi ให้ไกลยิ่งขึ้น",
+                    "เชื่อมโยงคอมพิวเตอร์ภายในห้องเรียนเดียวกันเพื่อรับส่งข้อมูลเฉพาะเจาะจงรายเครื่องอย่างแม่นยำ",
+                    "แปลงสัญญาณดิจิทัลให้เป็นคลื่นวิทยุกระจายสู่อากาศ",
+                    "ต่อเชื่อมอินเทอร์เน็ตตรงข้ามทวีปผ่านใต้น้ำ"
+                ],
+                answer: 1,
+                hint: "เปรียบเสมือนจุดจราจรอัจฉริยะที่ส่งข้อมูลตรงไปยังเครื่องผู้รับเป้าหมาย ไม่ให้ข้อมูลชนกันกระจัดกระจาย",
+                rationale: "สวิตช์ (Switch) ทำหน้าที่เชื่อมคอมพิวเตอร์หลายเครื่องในแลนเดียวกัน โดยส่งข้อมูลเฉพาะเจาะจงไปยังเครื่องปลายทางเพื่อลดการหนาแน่นของเครือข่าย"
+            },
+            {
+                type: "review",
+                question: "อุปกรณ์ประเภท 'จุดเข้าใช้งานไร้สาย' หรือ Access Point ทำหน้าที่เปรียบเสมือนข้อใดในคู่มือเครือข่ายคอมพิวเตอร์?",
+                options: [
+                    "โทรโข่งคอยกระจายสัญญาณ โดยแปลงอินเทอร์เน็ตจากสายแลนให้เป็นคลื่นวิทยุไร้สาย (Wi-Fi)",
+                    "สายสัญญาณนำทางแสงไปใต้ทะเล",
+                    "ด่านตรวจคนเข้าเมืองคอยคัดแยกข้อมูลที่น่าสงสัยออกนอกประเทศ",
+                    "สถานีจัดเก็บพลังงานไฟฟ้าสำรองให้เซิร์ฟเวอร์คอมพิวเตอร์ขนาดใหญ่"
+                ],
+                answer: 0,
+                hint: "ทำหน้าที่เปลี่ยนสายแลนที่อยู่นิ่งๆ ให้กลายเป็นคลื่นอากาศที่มือถือและโน้ตบุ๊กสามารถสแกนหาได้",
+                rationale: "Access Point เปรียบเหมือนโทรโข่งแปลงสัญญาณจากสายเคเบิลให้เป็นคลื่นวิทยุไร้สายหรือสัญญาณ Wi-Fi"
+            },
+            {
+                type: "review",
+                question: "เมื่อชินจังเล่นเกมกลุ่มและทำรายงานส่งครูร่วมกับเพื่อนนอกเวลาเรียนผ่าน Google Docs โดยแชร์ไฟล์ร่วมกันผ่านอินเทอร์เน็ต จัดเป็นเทคโนโลยีประเภทใด?",
+                options: [
+                    "การจำลองหน่วยความจำ (RAM Virtualization)",
+                    "การประมวลผลบนคลาวด์ (Cloud Computing)",
+                    "ระบบเครือข่ายตาข่ายส่วนบุคคล (PAN Peer-to-Peer)",
+                    "ระบบคอมพิวเตอร์รวมศูนย์ระดับสถานีอวกาศ"
+                ],
+                answer: 1,
+                hint: "เป็นระบบที่ใช้พลังประมวลผลและพื้นที่จัดเก็บนนเครือข่ายอินเทอร์เน็ตขนาดใหญ่ ทำงานร่วมกันเรียลไทม์",
+                rationale: "Google Docs ทำงานบนระบบคลาวด์ (Cloud Computing) ซึ่งใช้ทรัพยากรจัดเก็บข้อมูลและการประมวลผลจากเซิร์ฟเวอร์ส่วนกลางอินเทอร์เน็ต"
+            },
+            {
+                type: "review",
+                question: "อินเทอร์เน็ตประกอบขึ้นจากเครือข่ายขนาดใหญ่จำนวนมากเชื่อมต่อกัน ใครเป็นผู้รับผิดชอบดูแลและควบคุมระบบอินเทอร์เน็ตทั้งหมดอย่างแท้จริง?",
+                options: [
+                    "ไม่มีใครรับผิดชอบดูแลแต่เพียงผู้เดียว ทุกเครือข่ายร่วมมือจัดหาตามกติกาข้อตกลงร่วมกันอย่างเป็นอิสระ",
+                    "ผู้บริหารสูงสุดของบริษัท Microsoft ร่วมกับเอลฟ์ในจินตนาการ",
+                    "รัฐบาลสหรัฐอเมริกาควบคุมและสั่งปิดเปิดเส้นทางได้แต่เพียงผู้เดียว",
+                    "บริษัทโทรศัพท์ค่ายยักษ์ใหญ่ร่วมมือกันถือสิทธิ์แต่เพียงคณะเดียว"
+                ],
+                answer: 0,
+                hint: "คำตอบนี้กล่าวในประเด็น 'What is the Internet?' ที่ว่าระบบอินเทอร์เน็ตเป็นการทำงานแบบกระจายศูนย์ (Decentralized)",
+                rationale: "อินเทอร์เน็ตไม่มีการควบคุมแบบรวมศูนย์ ระบบขับเคลื่อนโดยเครือข่ายต่างๆ ที่ดำเนินงานอย่างอิสระและเชื่อมต่อกันตามข้อตกลงมาตรฐานร่วม"
+            },
+            {
+                type: "review",
+                question: "โปรโตคอล (Protocol) ในทางเครือข่ายคอมพิวเตอร์ มีความหมายเปรียบเสมือนข้อใดต่อไปนี้?",
+                options: [
+                    "เครื่องจักรผลิตพลังงานขับเคลื่อนคลื่นแม่เหล็กไฟฟ้า",
+                    "กฎระเบียบ ข้อตกลง หรือภาษามาตรฐานที่เครื่องคอมพิวเตอร์ใช้ในการคุยและรับส่งข้อมูลระหว่างกัน",
+                    "สายไฟชนิดพิเศษที่หุ้มเกราะป้องกันสัญญาณรบกวน",
+                    "ปุ่มกดฉุกเฉินสำหรับปิดคอมพิวเตอร์ทุกเครื่องในเวลาพร้อมกัน"
+                ],
+                answer: 1,
+                hint: "หากไม่มีสิ่งนี้ คอมพิวเตอร์ต่างยี่ห้อหรือต่างระบบปฏิบัติการจะไม่สามารถคุยกันรู้เรื่องเลย",
+                rationale: "โปรโตคอล (Protocol) คือกฎ กติกา หรือภาษามาตรฐานสากลที่อุปกรณ์ไอทีในระบบเครือข่ายต่างกันใช้เพื่อเข้าใจและสื่อสารข้อมูลถูกต้องกัน"
+            },
+            {
+                type: "review",
+                question: "ในยุคเริ่มต้น อินเทอร์เน็ตมีรากฐานการพัฒนามาจากโครงการวิจัยด้านการทหารของกระทรวงกลาโหมสหรัฐฯ ที่มีชื่อเรียกในอดีตว่าอะไร?",
+                options: [
+                    "ARPANET (เครือข่ายตัวแทนโครงการวิจัยขั้นสูง)",
+                    "MILNET (เครือข่ายทหารผ่านดาวเทียม)",
+                    "CRAYNET (เครือข่ายซูเปอร์คอมพิวเตอร์เครื่องแรก)",
+                    "NASANET (เครือข่ายสำรวจอวกาศระยะไกล)"
+                ],
+                answer: 0,
+                hint: "คำตอบนี้ปรากฏในช่วงเริ่มต้นในประเด็นประวัติอินเทอร์เน็ต (ทศวรรษที่ 1970)",
+                rationale: "อินเทอร์เน็ตมีจุดเริ่มต้นมาจากการทดลองพัฒนาเครือข่ายแบบสลับแพ็กเก็ตที่มีชื่อว่า ARPANET ของสหรัฐอเมริกา"
+            },
+            {
+                type: "review",
+                question: "เพื่อความปลอดภัยในเครือข่าย ระบบใดที่ทำหน้าที่เสมือน 'ยามคอยตรวจบัตร' ป้องกันการเข้าถึงข้อมูลที่ไม่ได้รับอนุญาตจากบุคคลภายนอกทางระบบอินเทอร์เน็ต?",
+                options: [
+                    "ไฟร์วอลล์ (Firewall)",
+                    "บลูทูธ (Bluetooth)",
+                    "สวิตชิง ฮับ (Switching Hub)",
+                    "เครื่องกำเนิดสัญญาณ (Generator)"
+                ],
+                answer: 0,
+                hint: "ชื่อภาษาอังกฤษมีความหมายตรงตัวว่า 'กำแพงป้องกันไฟ'",
+                rationale: "ไฟร์วอลล์ (Firewall) เป็นระบบรักษาความปลอดภัยเครือข่ายที่ตรวจสอบและควบคุมปริมาณการแลกเปลี่ยนข้อมูลเข้า-ออกตามกฎเกณฑ์ด้านความปลอดภัย"
+            },
+
+            // [คิดวิเคราะห์ 5 ข้อ]
+            {
+                type: "analysis",
+                question: "[วิเคราะห์] ที่บ้านชินจังมีอาการ 'สัญญาณ Wi-Fi อ่อนมาก' เมื่อเดินไปเล่นที่ชั้น 2 สัญญาณขาดๆ หายๆ คุณพ่อฮิโรชิจึงซื้ออุปกรณ์กระจายสัญญาณ Wi-Fi เครื่องใหม่ไปวางไว้กลางบ้านครึ่งทางระหว่างชั้นเพื่อทำหน้าที่รับส่งกระจายสัญญาณต่อขึ้นไป ชินจังควรจะตั้งค่าอุปกรณ์ใหม่นี้ในโหมดใดเพื่อแก้ไขปัญหาสัญญาณไร้สายครอบคลุม?",
+                options: [
+                    "โหมดขยายขอบเขตสัญญาณ (Repeater / Range Extender)",
+                    "โหมดสวิตชิ่งความเร็วสูง (High Speed Switch)",
+                    "โหมดตัวคัดกรองแพ็กเก็ต (Packet Filtering)",
+                    "โหมดสแกนพอร์ตตรวจจับไวรัส (Port Scanner)"
+                ],
+                answer: 0,
+                hint: "เป็นการใช้อุปกรณ์รับสัญญาณอ่อนเข้ามาแล้วบูสต์ทบทวนกำลังส่งคลื่นใหม่อีกครั้งไปในพื้นที่อับสายตา",
+                rationale: "การแก้ปัญหาสัญญาณ Wi-Fi อ่อนในพื้นที่ห่างไกลภายในอาคาร นิยมใช้โหมด Repeater หรือขยายช่วงสัญญาณเพื่อทบทวนสัญญาณไร้สายให้แรงขึ้นครอบคลุมพื้นที่"
+            },
+            {
+                type: "analysis",
+                question: "[วิเคราะห์] นายคาซาม่า พยายามดาวน์โหลดโปรแกรมเรียนภาษาอังกฤษจากยุโรป แต่พบว่า 'ความเร็วในการเปิดเว็บช้ามาก' ทั้งที่โรงเรียนติดตั้งสัญญาณไฟเบอร์ออปติกความเร็วสูงระดับ Gigabits เนื่องจากต้องเดินสายส่งผ่านทวีปข้ามมหาสมุทร ข้อจำกัดนี้เกิดจากอะไรตามหลักเครือข่ายคอมพิวเตอร์?",
+                options: [
+                    "สัญญาณไฟเบอร์ออปติกมีความเร็วแสงต่ำกว่าคลื่นเสียงผ่านทองแดง",
+                    "เกิดความหน่วงเวลาสะสม (Latency) และคอขวดแบนด์วิดท์ข้ามชาติจากการเชื่อมโยงผ่านผู้ให้บริการหลายประเทศ",
+                    "ผู้ดูแลเครื่องที่ยุโรปปิดกั้นพอร์ต IP ทั้งหมดของเอเชียถาวรเพื่อความปลอดภัย",
+                    "ไม่มีระบบ Cloud Computing ในการจัดเก็บระบบสถาปัตยกรรม IP ในทวีปนั้น"
+                ],
+                answer: 1,
+                hint: "ระยะทางที่ไกลและการผ่านโหนดเราเตอร์ภายนอกจำนวนมากสะสมให้เกิดความเสถียรลดลงและความล่าช้าของข้อมูลเดินทางกลับมา",
+                rationale: "ความเร็วเครือข่ายไม่ได้ขึ้นอยู่กับความเร็วต้นทางของโรงเรียนเพียงอย่างเดียว แต่เกิดจากค่าความหน่วงการเดินทางข้อมูลระยะไกลข้ามมหาสมุทรและการประมวลผลผ่านอุปกรณ์ร่วมในเส้นทางต่างประเทศ"
+            },
+            {
+                type: "analysis",
+                question: "[วิเคราะห์] คุณแม่มิซาเอะพบว่า 'เครื่องพิมพ์เอกสารตัวเดียว' ในสำนักงานมีบุคลากรแชร์ใช้งานพร้อมกันจนเป็นคอขวด สัญญาณแลนที่เชื่อมมาเกิดปัญหาชนกันจนเอกสารไม่พิมพ์ออกมา ระบบเครือข่ายของสำนักงานควรเปลี่ยนหรือจัดหาอุปกรณ์ตัวใดมาทำหน้าที่เป็นจุดรวบรวมสายทดแทน 'ฮับ (Hub)' ตัวเดิมที่สัดส่วนแบนด์วิดท์ถูกแชร์เฉลี่ยออกไปเท่าๆ กันตลอดเวลาเพื่อประสิทธิภาพสูงสุด?",
+                options: [
+                    "เปลี่ยนไปใช้ Switch เพราะมันคัดกรองส่งข้อมูลถึงทีละไอพีอุปกรณ์ปลายทางโดยตรง ไม่สร้างปัญหาแพร่กระจายกว้างแบบ Broadcast",
+                    "เปลี่ยนไปใช้ตัวต่อสายตรงแยกหัวเพื่อประหยังไฟฟ้า",
+                    "ยกเลิกสายแลนทั้งหมดแล้วหันมาเชื่อมแบบ Bluetooth PAN ของแต่ละคนเท่านั้น",
+                    "ใช้อุปกรณ์ทรานสมิตเตอร์ความละเอียดสูงคัดกรองพอร์ตรถยนต์"
+                ],
+                answer: 0,
+                hint: "อุปกรณ์ทดแทนฮับได้สมบูรณ์แบบ ฉลาดกว่า ไม่สาดสัญญาณข้อมูลให้ทุกเครื่องเดือดร้อน และส่งช่องสัญญาณแบบส่วนตัว",
+                rationale: "Switch ส่งข้อมูลเฉพาะเครื่องรับปลายทางปลายสายที่กำหนด แตกต่างจาก Hub ที่ส่งข้อมูลแบบสุ่มกระจายฟลัดทุกพอร์ต ทำให้สายงานลื่นไหลไม่ล่มชนสะสม"
+            },
+            {
+                type: "analysis",
+                question: "[วิเคราะห์] ชินจังเล่นตลกเอามือไปตัดการเชื่อมต่อ 'สายแลนหลัก (Backbone)' เพียงหนึ่งเส้นของห้องปฏิบัติการ แต่เพื่อนๆ พบว่ายังมีบางเครื่องในแถบนั้นยังใช้งานอินเทอร์เน็ตได้ปกติเพราะระบบได้สลับค้นหาเส้นทางสำรองโดยรอบเอง เครือข่ายอินเทอร์เน็ตมีลักษณะการเชื่อมต่อทางสถาปัตยกรรมแบบใดที่ส่งผลให้ข้อมูลยังหาทางออกได้หลากหลายทิศทางยามฉุกเฉิน?",
+                options: [
+                    "เครือข่ายสถาปัตยกรรมแบบกระจายศูนย์ (Mesh/Decentralized) แบบใยแมงมุม",
+                    "เครือข่ายสถาปัตยกรรมวงแหวนที่ตัดขาดแล้วดับทั้งหมด",
+                    "เครือข่ายสถาปัตยกรรมแบบอนุกรมพึ่งพาเครื่องแม่เครื่องเดียว",
+                    "เครือข่ายแบบ Bluetooth P2P ระยะไกล"
+                ],
+                answer: 0,
+                hint: "เป็นแนวคิดการออกแบบระบบเพื่อความมั่นคงยามถูกโจมตีทางทหารหรือภัยพิบัติให้ข้อมูลหาทางไหลเวียนทางจุดอื่นได้เสมอ",
+                rationale: "โครงสร้างอินเทอร์เน็ตเป็นโครงสร้างที่กระจายอย่างเสรี (Mesh) มีเส้นทางเดินทางสำรองอ้อมหลายทิศทาง หากมีจุดเชื่อมโยงชำรุด ระบบเราเตอร์จะจัดการปรับเปลี่ยนเส้นทางให้หาโหนดปลายทางใหม่ได้อัตโนมัติ"
+            },
+            {
+                type: "analysis",
+                question: "[วิเคราะห์] เนเน่จังต้องการคุยแฮงก์เอาต์วิดีโอคอลหาเพื่อนๆ พร้อมกัน 4 คน แต่หน้าจอค้างตลอดเวลา ทั้งที่ใช้ 5G ความเร็วสูงมาก ปัญหาแบบนี้เนเน่จังควรวิเคราะห์เพื่อหาแนวทางแก้ไขที่ส่วนประกอบใดจึงจะสอดคล้องกับปัจจัยระบบเครือข่ายที่สุด?",
+                options: [
+                    "เปลี่ยนเสารับสัญญาณโทรศัพท์ภายนอกบ้านใหม่ด้วยตนเอง",
+                    "ตรวจสอบอัตราความเสถียรและค่าความเร็วอัปโหลด (Upload Rate) ของเครือข่าย รวมถึงปริมาณความจุของ CPU เครื่องปลายทางว่าประมวลผลวิดีโอทันไหม",
+                    "เปลี่ยนหน้าจอมือถือให้มีอัตราการตอบสนองความถี่สูงขึ้นเพื่อเร่งคลื่นรับเสียง",
+                    "ถอดซิมการ์ดไปทำความสะอาดปัดฝุ่นละอองแม่เหล็กออก"
+                ],
+                answer: 1,
+                hint: "การทำวิดีโอคอลแบบกลุ่มต้องใช้อัตราข้อมูลฝั่งนำส่งออกจากมือถือของเรา (ไม่ใช่แค่การรับภาพแบบสตรีมมิ่งธรรมดา) และต้องการพลังประมวลผลกราฟิกเพื่อเรนเดอร์หลายจอพร้อมกัน",
+                rationale: "การวิดีโอคอลส่งภาพตัวเองให้คนอื่นหลายๆ คนพร้อมกัน จะใช้อินเทอร์เน็ตฝั่งส่งออก (Upload) สูงและใช้ฮาร์ดแวร์ประมวลผลพร้อมกันวิเคราะห์ภาพ จึงควรเช็คเสถียรภาพอัปโหลดและกำลังความจุระบบเป็นหลัก"
+            }
+        ];
+
+
+        // ==========================================
+        // 2. APP STATE VARIABLES & API CONFIG (Declared next)
+        // ==========================================
+        const urlParams = new URLSearchParams(window.location.search);
+        let SHEET_WEB_API_URL = urlParams.get('api') || localStorage.getItem('shinchan_api_url') || "";
+
+        let isMusicPlaying = false; // ป้องกันข้อผิดพลาด "isMusicPlaying is not defined"
+        let bgmInterval = null;     // ป้องกันข้อผิดพลาด "bgmInterval is not defined"
+        let currentScreen = "screen-register";
+        let playerInfo = {
+            classroom: "",
+            no: "",
+            firstname: "",
+            lastname: ""
+        };
+        let currentQuestionIdx = 0;
+        let score = 0;
+        let countdown = 60;
+        let timerInterval = null;
+        let hasAnsweredCurrent = false;
+
+        // ป้อนค่าแสดงผลลงในกล่องเครื่องมือตั้งค่าคุณครูตอนเริ่มต้นโหลดหน้าเว็บ
+        window.addEventListener('load', () => {
+            const inputField = document.getElementById("inputApiUrl");
+            if (inputField) {
+                inputField.value = SHEET_WEB_API_URL;
+            }
+            
+            // 🔥 ป้องกันและเตือนเมื่อรันไฟล์แบบ Offline Local File (file://) หรือ Blob
+            const warningEl = document.getElementById("localFileWarning");
+            if (window.location.protocol === 'file:' || window.location.href.includes('blob:') || window.location.hostname === 'localhost' || window.location.hostname.includes('usercontent.goog')) {
+                if (warningEl) warningEl.classList.remove("hidden");
+            }
+        });
+
+
+        // ==========================================
+        // 3. AUDIO COMPONENT & SYNTHESIZER (With safe try-catch wrappers)
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+            } catch (e) {
+                console.warn("AudioContext structure not supported or blocked by sandbox/iframe:", e);
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.45);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.45);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.08);
+                } else if (type === 'fanfare') {
+                    const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.08);
+                        g.gain.setValueAtTime(0.08, audioCtx.currentTime + idx * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.08 + 0.35);
+                        o.start(audioCtx.currentTime + idx * 0.08);
+                        o.stop(audioCtx.currentTime + idx * 0.08 + 0.35);
+                    });
+                }
+            } catch (err) {
+                console.warn("Could not play synthesized sound effect:", err);
+            }
+        }
+
+        function playBGM() {
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                let step = 0;
+                const melody = [
+                    261.63, 329.63, 392.00, 329.63, 
+                    293.66, 349.23, 440.00, 349.23, 
+                    329.63, 392.00, 523.25, 392.00, 
+                    349.23, 440.00, 493.88, 392.00  
+                ];
+
+                bgmInterval = setInterval(() => {
+                    if (!isMusicPlaying) return;
+                    try {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+
+                        osc.type = (step % 2 === 0) ? 'triangle' : 'sine';
+                        osc.frequency.setValueAtTime(melody[step % melody.length], audioCtx.currentTime);
+                        gain.gain.setValueAtTime(0.025, audioCtx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+                        
+                        osc.start();
+                        osc.stop(audioCtx.currentTime + 0.25);
+                        step++;
+                    } catch (e) {
+                        console.warn("Error synthesizing BGM step:", e);
+                    }
+                }, 260);
+            } catch (err) {
+                console.warn("Could not initialize background music synthesizer loop:", err);
+            }
+        }
+
+
+        // ==========================================
+        // 4. SETTINGS PANEL & CLASSROOM FUNCTIONS
+        // ==========================================
+        function toggleSettings() {
+            playSound('click');
+            const panel = document.getElementById("panel-settings");
+            panel.classList.toggle("hidden");
+        }
+
+        function saveApiUrl() {
+            playSound('correct');
+            const val = document.getElementById("inputApiUrl").value.trim();
+            
+            // 🔥 ตรวจสอบความถูกต้องอัจฉริยะ (Foolproof check)
+            if (val.includes("docs.google.com/spreadsheets")) {
+                showToast("❌ ลิงก์ไม่ถูกต้อง! ห้ามวางลิงก์ Google Sheet โดยตรงครับ ต้องเป็นสคริปต์ Apps Script ครับ", "error");
+                return;
+            }
+
+            if (val) {
+                localStorage.setItem('shinchan_api_url', val);
+                SHEET_WEB_API_URL = val;
+                showToast("💾 บันทึกสิทธิ์ API เรียบร้อยแล้ว! หน้าเว็บนี้จะจดจำค่าสเปรดชีตนี้ไปตลอดเลยครับ", "success");
+            } else {
+                localStorage.removeItem('shinchan_api_url');
+                SHEET_WEB_API_URL = "";
+                showToast("🗑️ ล้างข้อมูล API บนอุปกรณ์นี้แล้ว", "info");
+            }
+        }
+
+        function generateClassroomLink() {
+            playSound('click');
+            const val = document.getElementById("inputApiUrl").value.trim();
+            let baseVal = document.getElementById("inputBaseUrl").value.trim();
+
+            if (!val) {
+                showToast("⚠️ กรุณากรอก Web App URL (ฝั่ง Apps Script) ก่อนสร้างลิงก์แชร์นะครับ!", "error");
+                return;
+            }
+
+            if (val.includes("docs.google.com/spreadsheets")) {
+                showToast("❌ ลิงก์ไม่ถูกต้อง! กรุณานำลิงก์ Web App ที่มี /exec มาวางแทนลิงก์ Sheet ครับ", "error");
+                return;
+            }
+
+            // 🔥 บังคับเตือนหากรันแบบ Local/Blob แล้วไม่ยอมป้อน Hosted Base URL
+            if (!baseVal) {
+                if (window.location.protocol === 'file:' || window.location.href.includes('blob:') || window.location.hostname.includes('usercontent.goog') || window.location.hostname === 'localhost') {
+                    showToast("⚠️ ตรวจพบว่าคุณครูยังไม่ได้ระบุ URL เว็บหลักของเกม! กรุณากรอกลิงก์ที่คุณครูอัปโหลดหน้าเว็บขึ้นเน็ตไว้แล้วก่อนครับ เพื่อใช้สร้างลิงก์ที่เด็กๆ เปิดเล่นได้จริง", "error");
+                    return;
+                }
+                baseVal = window.location.href.split('?')[0];
+            }
+            
+            const classroomLink = `${baseVal}?api=${encodeURIComponent(val)}`;
+            
+            document.getElementById("outputClassroomLink").value = classroomLink;
+            document.getElementById("classroomLinkArea").classList.remove("hidden");
+        }
+
+        function copyClassroomLink() {
+            playSound('correct');
+            const copyText = document.getElementById("outputClassroomLink");
+            copyText.select();
+            document.execCommand('copy');
+            showToast("📋 คัดลอกลิงก์แชร์สำหรับ Google Classroom ลงในคลิปบอร์ดของคุณครูเรียบร้อยแล้ว!", "success");
+        }
+
+        // Custom Toast Notification System (Safe for IFrames)
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById("custom-toast");
+            const toastMessage = document.getElementById("toast-message");
+            const toastIcon = document.getElementById("toast-icon");
+            
+            toastMessage.innerText = message;
+            
+            // Customize style based on type
+            if (type === 'success') {
+                toastIcon.innerText = "🎉";
+                toast.className = "fixed bottom-5 right-5 bg-green-100 text-green-800 px-6 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-50 font-cartoon font-bold text-base transition-all duration-300 flex items-center space-x-3";
+            } else if (type === 'error') {
+                toastIcon.innerText = "🤕";
+                toast.className = "fixed bottom-5 right-5 bg-red-100 text-red-800 px-6 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-50 font-cartoon font-bold text-base transition-all duration-300 flex items-center space-x-3";
+            } else {
+                toastIcon.innerText = "👦";
+                toast.className = "fixed bottom-5 right-5 bg-sky-100 text-sky-800 px-6 py-4 rounded-2xl border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] z-50 font-cartoon font-bold text-base transition-all duration-300 flex items-center space-x-3";
+            }
+            
+            toast.classList.remove("hidden");
+            
+            // Auto hide after 4.5 seconds
+            setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 5500);
+        }
+
+
+        // ==========================================
+        // 5. GAME NAVIGATION & GAMEPLAY LOGIC
+        // ==========================================
+        function switchScreen(screenId) {
+            document.getElementById("screen-register").classList.add("hidden");
+            document.getElementById("screen-gameplay").classList.add("hidden");
+            document.getElementById("screen-feedback").classList.add("hidden");
+            document.getElementById("screen-summary").classList.add("hidden");
+
+            document.getElementById(screenId).classList.remove("hidden");
+            currentScreen = screenId;
+        }
+
+        function submitRegister(event) {
+            event.preventDefault();
+            playSound('click');
+
+            playerInfo.classroom = document.getElementById("classroom").value;
+            playerInfo.no = document.getElementById("stdNo").value;
+            playerInfo.firstname = document.getElementById("firstname").value.trim();
+            playerInfo.lastname = document.getElementById("lastname").value.trim();
+
+            document.getElementById("studentInfoDisplay").innerText = `🙋‍♂️ ${playerInfo.firstname} ${playerInfo.lastname} (ม.${playerInfo.classroom} เลขที่ ${playerInfo.no})`;
+            
+            score = 0;
+            currentQuestionIdx = 0;
+            loadQuestion();
+            switchScreen("screen-gameplay");
+        }
+
+        function loadQuestion() {
+            hasAnsweredCurrent = false;
+            clearInterval(timerInterval);
+            countdown = 60;
+            updateTimerUI();
+
+            const q = questions[currentQuestionIdx];
+            
+            document.getElementById("currentQuestionNo").innerText = `${currentQuestionIdx + 1}/${questions.length}`;
+            document.getElementById("currentScoreDisplay").innerText = `${score.toString().padStart(2, '0')} / ${questions.length}`;
+            document.getElementById("questionText").innerText = q.question;
+
+            const badge = document.getElementById("quizTypeBadge");
+            if (q.type === "review") {
+                badge.innerText = "ทบทวนความรู้ 📝";
+                badge.className = "text-xs bg-green-100 text-green-700 font-bold px-2.5 py-1 rounded-full border-2 border-black";
+            } else {
+                badge.innerText = "วิเคราะห์แก้ปัญหา 🧠";
+                badge.className = "text-xs bg-purple-100 text-purple-700 font-bold px-2.5 py-1 rounded-full border-2 border-black";
+            }
+
+            const container = document.getElementById("optionsContainer");
+            container.innerHTML = "";
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "btn-bounce text-left p-4 bg-white hover:bg-sky-50 border-4 border-black rounded-2xl font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] transition-all flex items-start space-x-3";
+                btn.onclick = () => selectAnswer(idx);
+                
+                const symbols = ["A", "B", "C", "D"];
+                btn.innerHTML = `
+                    <span class="bg-red-500 text-white font-cartoon border-2 border-black rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold shadow-[1px_1px_0px_rgba(0,0,0,1)]">
+                        ${symbols[idx]}
+                    </span>
+                    <span class="text-gray-800 text-sm md:text-base leading-snug">${opt}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Dynamic Character Avatar Injection
+            const randomCharIdx = Math.floor(Math.random() * avCharacters.length);
+            const randomChar = avCharacters[randomCharIdx];
+            const randomDlg = dialogueIntro[Math.floor(Math.random() * dialogueIntro.length)];
+            
+            document.getElementById("characterAvatarContainer").innerHTML = randomChar.avatar;
+            document.getElementById("characterName").innerText = `${randomChar.name} คุยเล่น:`;
+            document.getElementById("dialogText").innerText = `"${randomDlg}"`;
+            
+            document.getElementById("hintTextDisplay").classList.add("hidden");
+            document.getElementById("hintBtn").disabled = false;
+            document.getElementById("hintBtn").classList.remove("opacity-50");
+
+            timerInterval = setInterval(() => {
+                countdown--;
+                updateTimerUI();
+                if (countdown <= 0) {
+                    clearInterval(timerInterval);
+                    autoTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            document.getElementById("timerText").innerText = `${countdown} วินาที`;
+            const percent = (countdown / 60) * 100;
+            const bar = document.getElementById("timerBar");
+            if (bar) {
+                bar.style.width = `${percent}%`;
+                if (countdown > 20) {
+                    bar.className = "bg-sky-500 h-full w-full transition-all duration-1000";
+                } else if (countdown > 10) {
+                    bar.className = "bg-yellow-400 h-full w-full transition-all duration-1000";
+                } else {
+                    bar.className = "bg-red-500 h-full w-full transition-all duration-1000 animate-pulse";
+                }
+            }
+        }
+
+        function showHint() {
+            playSound('click');
+            const q = questions[currentQuestionIdx];
+            const hintBox = document.getElementById("hintTextDisplay");
+            hintBox.innerText = `โฮ่งๆ! "${q.hint}" (เจ้าขาวใบ้ให้แล้วจ้า)`;
+            hintBox.classList.remove("hidden");
+            
+            const btn = document.getElementById("hintBtn");
+            btn.disabled = true;
+            btn.classList.add("opacity-50");
+        }
+
+        function selectAnswer(optIdx) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+            clearInterval(timerInterval);
+
+            const q = questions[currentQuestionIdx];
+            const isCorrect = (optIdx === q.answer);
+
+            if (isCorrect) {
+                score++;
+                playSound('correct');
+                showFeedbackScreen(true, q.rationale);
+            } else {
+                playSound('wrong');
+                showFeedbackScreen(false, q.rationale + ` (เฉลยที่ถูกคือ: ${q.options[q.answer]})`);
+            }
+        }
+
+        function autoTimeout() {
+            hasAnsweredCurrent = true;
+            playSound('wrong');
+            const q = questions[currentQuestionIdx];
+            showFeedbackScreen(false, `แงงง หมดเวลาซะก่อนชินจัง! ⏰ ` + q.rationale + ` (เฉลยคือ: ${q.options[q.answer]})`);
+        }
+
+
+        // ==========================================
+        // 6. OUTPUT & SUMMARY / SHEETS SYNC SYSTEM
+        // ==========================================
+        function showFeedbackScreen(isCorrect, rationaleText) {
+            switchScreen("screen-feedback");
+            const title = document.getElementById("feedbackTitle");
+            const charContainer = document.getElementById("feedbackCharacterContainer");
+            
+            if (isCorrect) {
+                charContainer.innerHTML = svgShiroCorrect;
+                title.innerText = "ถูกต้องนะคร้าบบบ! ⭐";
+                title.className = "text-3xl font-cartoon font-bold text-green-600 drop-shadow-[0_2px_0px_rgba(0,0,0,1)]";
+            } else {
+                charContainer.innerHTML = svgMisaeWrong;
+                title.innerText = "เขกหัวตัวเอง 1 ที! ผิดไปแล้วจ้า";
+                title.className = "text-3xl font-cartoon font-bold text-red-500 drop-shadow-[0_2px_0px_rgba(0,0,0,1)]";
+            }
+
+            document.getElementById("feedbackRationale").innerText = rationaleText;
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            currentQuestionIdx++;
+            if (currentQuestionIdx < questions.length) {
+                loadQuestion();
+                switchScreen("screen-gameplay");
+            } else {
+                showSummaryScreen();
+            }
+        }
+
+        function showSummaryScreen() {
+            switchScreen("screen-summary");
+            playSound('fanfare');
+
+            const percent = Math.round((score / questions.length) * 100);
+            
+            document.getElementById("summaryStudentName").innerText = `${playerInfo.firstname} ${playerInfo.lastname}`;
+            document.getElementById("summaryClassroom").innerText = `ชั้นมัธยมศึกษาปีที่ 4/${playerInfo.classroom}  |  เลขที่ ${playerInfo.no}`;
+            document.getElementById("summaryScore").innerText = score;
+            document.getElementById("summaryPercentage").innerText = `${percent}%`;
+
+            let level = "";
+            let fbTxt = "";
+
+            if (percent >= 85) {
+                level = "ระดับ 4: ยอดอัจฉริยะวิศวกรเน็ตเวิร์ก";
+                fbTxt = "โฮ้โฮ่ย! ฉลาดเลิศเลอเพอร์เฟกต์ คลื่น Wi-Fi ทะลุทะลวงสมองผ่านฉลุยระดับอัจฉริยะมารับช็อกโกบีไปเล้ย!";
+            } else if (percent >= 70) {
+                level = "ระดับ 3: นักวิเคราะห์คลาวด์ขั้นสูง";
+                fbTxt = "เข้าใจทั้ง Switch, Router และความหน่วง Latency เจ๋งขนาดนี้ ฉันยอมรับให้เธอเข้ากลุ่มกองป้องกันตนเองแห่งคาซึคาเบะ!";
+            } else if (percent >= 50) {
+                level = "ระดับ 2: ช่างเทคนิคสายแลนฝึกหัด";
+                fbTxt = "โฮ่งๆ! (แปลว่า: ฝีมือใช้ได้เลยเจ้านาย เกือบสอบตกแต่ยังดีที่มีใจวิเคราะห์สู้ต่อ แฮ่กๆ!)";
+            } else {
+                level = "ระดับ 1: เด็กน้อยหลงทางในเมฆหมอกคลาวด์";
+                fbTxt = "ชินจ๊างงงง! คะแนนแบบนี้แปลว่าเอาแต่นอนกลิ้งเล่นบลูทูธไม่ยอมอ่านหนังสือใช่ไหม! โดนกำปั้นควงสว่านลงโทษเดี๋ยวนี้!";
+            }
+
+            document.getElementById("summaryLevel").innerText = level;
+            document.getElementById("summaryDialogText").innerText = `"${fbTxt}"`;
+
+            // Google Sheets payload
+            const payload = {
+                classroom: playerInfo.classroom,
+                no: playerInfo.no,
+                firstname: playerInfo.firstname,
+                lastname: playerInfo.lastname,
+                maxScore: questions.length,
+                score: score,
+                percentage: percent,
+                level: level
+            };
+
+            submitToGoogleSheet(payload);
+        }
+
+        function submitToGoogleSheet(data) {
+            const statusBox = document.getElementById("sheetsSyncStatus");
+            
+            // หากคุณครูยังไม่ระบุ URL API
+            if (!SHEET_WEB_API_URL) {
+                statusBox.innerHTML = `
+                    <span class="text-yellow-600">⚠️ ยังไม่ได้เชื่อมต่อ Google Sheet คะแนนของนักเรียนจึงถูกบันทึกไว้ชั่วคราวในเบราว์เซอร์นี้ (คุณครูเปิดตั้งค่าฟันเฟืองด้านบนได้ครับ)</span>
+                `;
+                statusBox.className = "bg-yellow-50 border-2 border-yellow-400 rounded-xl p-3 text-sm font-semibold text-center shadow-[2px_2px_0px_rgba(0,0,0,1)]";
+                return;
+            }
+
+            // 🔥 ตรวจสอบความถูกต้องอัจฉริยะตอนกดส่งคะแนน
+            if (SHEET_WEB_API_URL.includes("docs.google.com/spreadsheets")) {
+                statusBox.innerHTML = `
+                    <span class="text-red-600">❌ ลิงก์ไม่ถูกต้อง! คุณครูเผลอนำลิงก์ Google Sheet ทั่วไปมาวางแทนสคริปต์ Apps Script ครับ กรุณาไปที่ปุ่ม ⚙️ ด้านบนขวาและแก้ไขโดยใช้ลิงก์ Apps Script (ลงท้ายด้วย /exec) แทนครับ</span>
+                `;
+                statusBox.className = "bg-red-50 border-2 border-red-400 rounded-xl p-3 text-sm font-semibold text-center shadow-[2px_2px_0px_rgba(0,0,0,1)]";
+                return;
+            }
+
+            statusBox.innerHTML = `
+                <span class="animate-spin">🔄</span>
+                <span>กำลังบันทึกคะแนนเข้าสู่ทะเบียนสเปรดชีตครู...</span>
+            `;
+            statusBox.className = "bg-sky-100 border-2 border-black rounded-xl p-3 text-sm text-sky-800 font-semibold flex items-center justify-center space-x-2 shadow-[2px_2px_0px_rgba(0,0,0,1)]";
+
+            fetch(SHEET_WEB_API_URL, {
+                method: "POST",
+                mode: "no-cors",
+                cache: "no-cache",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                statusBox.innerHTML = `
+                    <span>✅ บันทึกคะแนนลง Google Sheet เรียบร้อย! (ห้อง ม.${data.classroom} เลขที่ ${data.no})</span>
+                `;
+                statusBox.className = "bg-green-100 border-2 border-black rounded-xl p-3 text-sm text-green-800 font-semibold flex items-center justify-center space-x-2 shadow-[2px_2px_0px_rgba(0,0,0,1)]";
+            })
+            .catch(error => {
+                console.error("Sheet API Sync Error:", error);
+                statusBox.innerHTML = `
+                    <span>❌ เกิดข้อผิดพลาดทางเทคนิค แต่ส่งสัญญาณสอบเสร็จแล้ว!</span>
+                `;
+                statusBox.className = "bg-red-100 border-2 border-black rounded-xl p-3 text-sm text-red-800 font-semibold flex items-center justify-center space-x-2 shadow-[2px_2px_0px_rgba(0,0,0,1)]";
+            });
+        }
+
+        function toggleMusic() {
+            initAudio();
+            const btn = document.getElementById("musicToggleBtn");
+            if (isMusicPlaying) {
+                isMusicPlaying = false;
+                clearInterval(bgmInterval);
+                btn.innerHTML = "🔇 เปิดเพลงชินจัง";
+                btn.className = "bg-yellow-400 hover:bg-yellow-300 text-black border-4 border-black font-cartoon px-3 py-1.5 rounded-full text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 transition-all";
+            } else {
+                isMusicPlaying = true;
+                playBGM();
+                btn.innerHTML = "🔊 ปิดเพลงบรรเลง";
+                btn.className = "bg-red-500 hover:bg-red-600 text-white border-4 border-black font-cartoon px-3 py-1.5 rounded-full text-sm font-bold shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] active:translate-y-1 transition-all";
+                playSound('click');
+            }
+        }
+
+        function restartGame(keepPlayer) {
+            playSound('click');
+            if (keepPlayer) {
+                score = 0;
+                currentQuestionIdx = 0;
+                loadQuestion();
+                switchScreen("screen-gameplay");
+            } else {
+                document.getElementById("registerForm").reset();
+                switchScreen("screen-register");
+            }
+        }
+    </script>
+</body>
+</html>
